@@ -12,3 +12,8 @@ app.kubernetes.io/part-of: {{.Chart.Name}}
 app.kubernetes.io/component: {{ .Values.component | default "default"}}
 {{- end -}}
 
+{{- define "image" -}}
+{{- with .Values.image -}}
+{{- if .registry }}{{ .registry }}/{{ end }}{{ .repository }}:{{ .tag | default $.Chart.AppVersion }}{{ with .digest }}@{{ . }}{{ end }}
+{{- end -}}
+{{- end -}}

@@ -1,14 +1,30 @@
 extraPodLabels:
   k8s.shifman.dev/netpol.ingress: external
-image: ghcr.io/aaronshifman/shifman-dot-dev
-version: ~
-imagePullPolicy: Always
+image:
+  registry: ghcr.io
+  repository: aaronshifman/shifman-dot-dev
+  tag: ""
+  digest: ""
+  pullPolicy: Always
 resources:
   requests:
     cpu: 15m
     memory: 20Mi
   limits:
     memory: 50Mi
+tmpSizeLimit: 16Mi
+probes:
+  readiness:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 10
+  liveness:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 20
+    failureThreshold: 3
 service:
   port: 8080
 selector:

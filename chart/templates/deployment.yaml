@@ -34,12 +34,13 @@ spec:
       securityContext:
         fsGroupChangePolicy: "OnRootMismatch"
         runAsNonRoot: true
-        fsGroup: 2000
+        fsGroup: 1000
         runAsUser: 1000
         runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       automountServiceAccountToken: false
+      enableServiceLinks: false
       containers:
         - securityContext:
             capabilities:
@@ -52,7 +53,7 @@ spec:
             allowPrivilegeEscalation: false
             seccompProfile:
               type: RuntimeDefault
-          imagePullPolicy: {{.Values.imagePullPolicy}}
+          imagePullPolicy: {{.Values.image.pullPolicy}}
           volumeMounts:
             - mountPath: /tmp/nginx
               name: tmp
@@ -65,7 +66,14 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end}}
-          image: {{.Values.image}}:{{.Values.version | default .Chart.AppVersion }}
+          {{- with .Values.probes }}
+          readinessProbe:
+            {{- toYaml .readiness | nindent 12 }}
+          livenessProbe:
+            {{- toYaml .liveness | nindent 12 }}
+          {{- end }}
+          image: {{ include "image" . }}
       volumes:
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: {{ .Values.tmpSizeLimit }}
