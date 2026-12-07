@@ -25,6 +25,8 @@ probes:
       port: http
     periodSeconds: 20
     failureThreshold: 3
+ingressRoute:
+  enabled: true
 service:
   port: 8080
 selector:

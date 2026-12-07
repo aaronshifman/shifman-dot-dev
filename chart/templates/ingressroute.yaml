@@ -1,3 +1,4 @@
+{{- if .Values.ingressRoute.enabled }}
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -14,3 +15,4 @@ spec:
         - kind: Service
           name: {{.Release.Name}}
           port: {{.Values.service.port}}
+{{- end }}
