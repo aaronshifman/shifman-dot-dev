@@ -66,6 +66,9 @@ RUN mkdir -p /rootfs/etc /rootfs/tmp/nginx && \
   echo 'nginx:x:1000:1000:nginx:/nonexistent:/sbin/nologin' > /rootfs/etc/passwd && \
   echo 'nginx:x:1000:' > /rootfs/etc/group
 
+COPY nginx.conf /usr/local/nginx/conf/nginx.conf
+RUN mkdir -p /tmp/nginx && /usr/local/nginx/sbin/nginx -t -e stderr
+
 COPY public/ /site/
 RUN find /site -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.json' \
   -o -name '*.xml' -o -name '*.svg' -o -name '*.txt' \) -exec gzip -9 -k -n {} +
@@ -76,7 +79,7 @@ COPY --from=build /rootfs/etc/ /etc/
 COPY --from=build --chown=1000:1000 /rootfs/tmp/ /tmp/
 COPY --from=build /usr/local/nginx/sbin/nginx /usr/local/nginx/sbin/nginx
 COPY --from=build /usr/local/nginx/conf/mime.types /usr/local/nginx/conf/
-COPY nginx.conf /usr/local/nginx/conf/
+COPY --from=build /usr/local/nginx/conf/nginx.conf /usr/local/nginx/conf/
 COPY --from=build /site/ /usr/local/nginx/html/
 
 USER 1000:1000
