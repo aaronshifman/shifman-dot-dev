@@ -15,4 +15,10 @@ spec:
         - kind: Service
           name: {{.Release.Name}}
           port: {{.Values.service.port}}
+  {{- if .Values.ingressRoute.authenticatedOriginPulls.enabled }}
+  tls:
+    options:
+      name: {{.Release.Name}}-cloudflare-origin-pull
+      namespace: {{.Release.Namespace}}
+  {{- end }}
 {{- end }}

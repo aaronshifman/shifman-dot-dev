@@ -27,6 +27,8 @@ probes:
     failureThreshold: 3
 ingressRoute:
   enabled: true
+  authenticatedOriginPulls:
+    enabled: true
 service:
   port: 8080
 selector:

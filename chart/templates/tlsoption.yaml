@@ -1,0 +1,25 @@
+{{- if and .Values.ingressRoute.enabled .Values.ingressRoute.authenticatedOriginPulls.enabled }}
+# this is a secret cause traefik needs it to be
+# not literally a secret dummy
+# you're definitely going to forget this later
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{.Release.Name}}-cloudflare-origin-pull-ca
+type: Opaque
+data:
+  tls.ca: {{ .Files.Get "files/cloudflare-origin-pull-ca.pem" | b64enc }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: {{.Release.Name}}-cloudflare-origin-pull
+  annotations:
+    kubernetes.io/ingress.class: traefik-external
+spec:
+  minVersion: VersionTLS12
+  clientAuth:
+    clientAuthType: RequireAndVerifyClientCert
+    secretNames:
+      - {{.Release.Name}}-cloudflare-origin-pull-ca
+{{- end }}
