@@ -1,8 +1,11 @@
 ---
 title: "Joining the Mile High (Code) Club"
 date: 2026-10-05T22:56:16Z
-draft: true
+draft: false
 description: "A full dev environment at 35000 feet"
+tags:
+  - kubernetes
+  - tailscale
 ---
 
 I'm on my honeymoon, we're going to Australia. As a corollary I'm trapped in a small metal tube going two thirds the speed of sound for almost 24 hours, with only a small layover to tide me over.
@@ -18,7 +21,7 @@ Is there a mechanism by which my computer can just be a dumb shell and connect t
 One thing that this needs is secrets, at a minimum I need to connect to GitHub to pull my repos. Coder does this neat thing where it generates SSH keys for each user. Coder then wires the git utility to request the SSH key from Coder. For other secrets, I can add them to Coder directly and it'll auto mount them as env vars in the environment.
 
 # The Connection
-I've got my iPad which means I'm limited to a web code-editor (:face_vomiting:) or ssh. Tailscale has this lovely native feature called Tailscale SSH. Basically it uses my Tailscale identity on the tailnet to authorize a connection to an SSH server built into the Tailscale process. So the plan is in the base image that I use for the environment, I'll bake Tailscale into it, configure the Tailscale auth key in Coder (it gets injected by Coder), and in an init script run `tailscale up --ssh`.
+I've got my iPad which means I'm limited to a web code-editor (:vomiting_face:) or ssh. Tailscale has this lovely native feature called Tailscale SSH. Basically it uses my Tailscale identity on the tailnet to authorize a connection to an SSH server built into the Tailscale process. So the plan is in the base image that I use for the environment, I'll bake Tailscale into it, configure the Tailscale auth key in Coder (it gets injected by Coder), and in an init script run `tailscale up --ssh`.
 
 ## Womp Womp Intensifies
 Womp, womp. Turns out that this was really dumb. Naively (and obviously dumb) I presume I SSH into the machine and my secrets are set. Environment variables are set by the Coder process, but I'm connecting via the Tailscale process. Of course there's no secrets available. The blessed path with Coder is `coder config-ssh` and `ssh some-workspace`. Now this is not what it seems, if we inspect the ssh config:
