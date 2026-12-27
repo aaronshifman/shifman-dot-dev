@@ -36,7 +36,7 @@ g: "" {
 }
 ```
 
-Cilium wraps the pod's packet in a Geneve packet addressed to the other nodes Tailscale IP, and the kernel does some routing magic to route that to tailscale0 and Tailscale routes the packet to the other node.
+Cilium wraps the pod's packet in a Geneve packet addressed to the other nodes Tailscale IP, and the kernel does some magic to route that to tailscale0 and Tailscale routes the packet to the other node.
 
 ![meme](meme.jpg)
 
@@ -54,7 +54,7 @@ Assuming most people are better than I at touching grass, kernel networking may 
 
 ### The Packet Mark
 
-Every packet in the Linux kernel is a `sk_buff` ([socket buffer](https://docs.kernel.org/networking/skbuff.html)), and every `sk_buff` has a 32-bit field called `mark` (`skb->mark`, often written `fwmark` or firewall mark). This is just metadata, and its passed along to anything touching the socket (iptables/nftables, eBPF programs, routing rules, ...). Since it's just metadata it's "owned" (for lack a better word) by the system that produced the packet. As the Python ecosystem would put it, it's for consenting adults. Anyone can put anything in that mark, and hopefully they play nicely.
+Every packet in the Linux kernel is a `sk_buff` ([socket buffer](https://docs.kernel.org/networking/skbuff.html)), and every `sk_buff` has a 32-bit field called `mark` (often written `fwmark` or firewall mark). This is just metadata, and its passed along to anything touching the socket (iptables/nftables, eBPF programs, routing rules, ...). Since it's just metadata it's "owned" (for lack a better word) by the system that produced the packet. As the Python ecosystem would put it, it's for consenting adults. Anyone can put anything in that mark, and hopefully they play nicely.
 
 The mark is often combined with a mask (same idea as the subnet mask). So it might look like something a bit like
 
@@ -130,7 +130,7 @@ That creates a problem: Tailscale's own WireGuard packets can't go back into the
 
 ## Surprise: Cilium Marks
 
-Don't let anyone tell you otherwise, Kubernetes is a VPN, pod-to-pod networking is done on an overlay network provided by the CNI driver. Cilium is once such CNI driver. Cilium does the overlay via eBPF programs and thus needs to pass metadata between the packet filter layer and the kernel networking stack.
+Don't let anyone tell you otherwise, Kubernetes is a VPN, pod-to-pod networking is done on an overlay network provided by the CNI driver. Cilium is one such CNI driver. Cilium does the overlay via eBPF programs and thus needs to pass metadata between the packet filter layer and the kernel networking stack.
 
 Surprise, surprise, it does this via the `mark`. Best I can figure, the layout is something like this.
 
@@ -170,6 +170,8 @@ So I fire up ye olde gibbity, and the conversations goes a bit like this
 
 
 ## :notes: 8 Is a Magic Number :notes:
+
+([necissary musical reference](https://www.youtube.com/watch?v=J8lRKCw2_Pk&t=30s))
 
 So putting this all together, If we put Cilium and Tailscale's `fwmarks` side-by-side.
 
@@ -217,7 +219,7 @@ g: "" {
 
 From the Tailscale's perspective we're checking "is bits 16–23 equal to `0x08`?"
 
-Form the Cilium Geneve perspective we're checking "is the low byte of the source identity `0x08`?"
+Form the Cilium Geneve perspective we're checking "is the low byte of the source identity `0x08`?" And the remainder of the Cilium `fwmark` (enum type fields) are irrelevant.
 
 Put another way, every cilium identity mod 256, will match the Tailscale rule (1/256 are borked)
 
@@ -257,7 +259,7 @@ It goes out the proverbial wazoo. And it explains every symptom previously seen
   - Same-node connections skip Geneve and Tailscale
 - Cilium shows no drops
   - Cilium didn't drop anything the kernel misrouted it
-- Issues follow the cilium identity
+- Issues are related to the cilium identity
   - Routing is based on the cilium identity
 
 So that's it, every `1/256` pods will send its packets to a black hole never to be seen again.
@@ -286,7 +288,7 @@ action: unicast
 
 Rule `5203`, is this _only_ marked by Tailscale, send it to the main table
 
-Rule `5204`, is this detained for a Tailscale IP CIDR, send it to table 52
+Rule `5204`, is this destined for a Tailscale IP CIDR, send it to table 52
 
 
 So from the kernel's view:
@@ -299,7 +301,7 @@ So from the kernel's view:
 5250: from all fwmark 0x80000/0xff0000 unreachable          # tailscale
 5270: from all lookup 52                                    # tailscale
 ```
-On its own rule `5203` doesn't do anything it's a narrower version of `5210`, however it exists to run before `5204`, which has no mark condition. `5204` is the actual fix.
+On its own, rule `5203` doesn't do anything it's a narrower version of `5210`, however it exists to run before `5204`, which has no mark condition. `5204` is the actual fix.
 
 Now, packets destined for WireGuard (has the `0x08` mark and no bits set for cilium's other marks), get picked up by `5203`. Packets destined for the Geneve interface that happen to match the `0x08` mark have other marks so they miss `5023` and get picked up by `5204`
 
