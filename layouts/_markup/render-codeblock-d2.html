@@ -1,0 +1,16 @@
+{{- $headers := dict
+  "Content-Type" "text/plain"
+  "Kroki-Diagram-Options-sketch" "true"
+  "Kroki-Diagram-Options-pad" "0"
+-}}
+{{- range $k, $v := .Attributes -}}
+  {{- $headers = merge $headers (dict (printf "Kroki-Diagram-Options-%s" $k) (string $v)) -}}
+{{- end -}}
+{{- $opts := dict "method" "post" "body" (printf "style.fill: transparent\n%s" .Inner) "headers" $headers -}}
+{{- with try (resources.GetRemote "https://kroki.io/d2/svg" $opts) -}}
+  {{- with .Err -}}
+    {{- errorf "d2 render failed in %s: %s" $.Page.File.Path . -}}
+  {{- else with .Value -}}
+    <figure class="d2 not-prose">{{ .Content | safeHTML }}</figure>
+  {{- end -}}
+{{- end -}}

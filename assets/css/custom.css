@@ -1,0 +1,60 @@
+/*
+  Recolour inline D2 diagrams with the site palette 
+*/
+.d2 .d2-svg .stroke-B1 {
+  stroke: rgb(var(--color-primary-600));
+}
+
+.d2 .d2-svg .fill-B1 {
+  fill: rgb(var(--color-primary-600));
+}
+
+.d2 .d2-svg .fill-B4,
+.d2 .d2-svg .fill-B5,
+.d2 .d2-svg .fill-B6 {
+  fill: rgb(var(--color-neutral-100));
+}
+
+.d2 .d2-svg .fill-N1 {
+  fill: rgb(var(--color-neutral-800));
+}
+
+.dark .d2 .d2-svg .stroke-B1 {
+  stroke: rgb(var(--color-primary-400));
+}
+
+.dark .d2 .d2-svg .fill-B1 {
+  fill: rgb(var(--color-primary-400));
+}
+
+.dark .d2 .d2-svg .fill-B4,
+.dark .d2 .d2-svg .fill-B5,
+.dark .d2 .d2-svg .fill-B6 {
+  fill: rgb(var(--color-neutral-700));
+}
+
+.dark .d2 .d2-svg .fill-N1 {
+  fill: rgb(var(--color-neutral-100));
+}
+
+.d2 .d2-svg .hl .shape {
+  fill: rgb(var(--color-primary-100));
+}
+
+.d2 .d2-svg .hl .fill-N1 {
+  fill: rgb(var(--color-primary-800));
+}
+
+.dark .d2 .d2-svg .hl .shape {
+  fill: rgb(var(--color-primary-800));
+}
+
+.dark .d2 .d2-svg .hl .fill-N1 {
+  fill: rgb(var(--color-primary-100));
+}
+
+/* Skip hatching on label-only cells */
+.d2 .d2-svg .lbl [class*="sketch-overlay"],
+.d2 .d2-svg .hex [class*="sketch-overlay"] {
+  display: none;
+}
