@@ -1,7 +1,7 @@
 ---
 title: "Way Off The Mark"
 date: 2026-12-19T17:57:30-05:00
-draft: true
+draft: false
 description: "Running two competing VPNs is a bad idea"
 tags:
   - kubernetes
